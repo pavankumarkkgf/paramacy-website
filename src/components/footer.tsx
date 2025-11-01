@@ -1,8 +1,8 @@
 "use client";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, Variants, Transition } from "framer-motion";
 import { useRef } from "react";
 import { 
-  Facebook, Github, Instagram, Linkedin, Mail, Phone, MapPin, 
+  Facebook,  Instagram, Mail, Phone, MapPin, 
   Heart, ArrowRight, Shield, Truck, Headphones 
 } from "lucide-react";
 import Image from "next/image";
@@ -13,43 +13,52 @@ export default function Footer() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-20%" });
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.3
-      }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 15
-      }
-    }
-  };
+// typed transitions
+const springTransition: Transition = {
+  type: "spring",
+  stiffness: 100,
+  damping: 15,
+};
 
-  const iconVariants = {
-    hidden: { scale: 0, rotate: -180 },
-    visible: {
-      scale: 1,
-      rotate: 0,
-      transition: {
-        type: "spring",
-        stiffness: 150,
-        damping: 12
-      }
-    }
-  };
+const iconSpringTransition: Transition = {
+  type: "spring",
+  stiffness: 150,
+  damping: 12,
+};
+
+// container variants
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.3,
+    },
+  },
+};
+
+// item variants
+const itemVariants: Variants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: springTransition,
+  },
+};
+
+// icon variants
+const iconVariants: Variants = {
+  hidden: { scale: 0, rotate: -180 },
+  visible: {
+    scale: 1,
+    rotate: 0,
+    transition: iconSpringTransition,
+  },
+};
+
 
   return (
     <footer 

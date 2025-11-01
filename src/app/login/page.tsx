@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Variants, Transition   } from "framer-motion";
 import Link from "next/link";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 import {
@@ -18,7 +18,7 @@ export default function LoginPage() {
   const supabase = createClientComponentClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("customer");
+  const [role] = useState("customer");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -87,20 +87,31 @@ export default function LoginPage() {
       transition: { staggerChildren: 0.1, delayChildren: 0.3 },
     },
   };
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { type: "spring", stiffness: 100, damping: 15 },
+
+  const itemVariants: Variants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring" as const, // 👈 use 'as const' for literal typing
+      stiffness: 100,
+      damping: 20,
+    } as Transition,
+  },
+};
+
+ const floatingVariants: Variants = {
+  animate: {
+    y: [0, -20, 0],
+    transition: {
+      duration: 2,
+      repeat: Infinity,
+      ease: "easeInOut" as const, // correct typing
     },
-  };
-  const floatingVariants = {
-    animate: {
-      y: [0, -10, 0],
-      transition: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-    },
-  };
+  },
+};
+
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 relative overflow-hidden">

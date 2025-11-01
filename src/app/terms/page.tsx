@@ -1,9 +1,9 @@
 "use client";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, Variants, Transition   } from "framer-motion";
 import { useState, useEffect } from "react";
 
 export default function TermsPage() {
-  const [isVisible, setIsVisible] = useState(false);
+  const [, setIsVisible] = useState(false);
   
   useEffect(() => {
     setIsVisible(true);
@@ -22,31 +22,18 @@ export default function TermsPage() {
     }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.25, 0.1, 0.25, 1.0]
-      }
-    }
-  };
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: "easeInOut" as const, // 👈 TS-safe literal
+    } as Transition,
+  },
+};
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: { 
-        delay: i * 0.2, 
-        duration: 0.7, 
-        type: "spring", 
-        stiffness: 100 
-      },
-    }),
-  };
 
   const sections = [
     {

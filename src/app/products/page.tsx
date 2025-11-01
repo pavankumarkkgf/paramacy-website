@@ -4,10 +4,11 @@ import React, { useEffect, useState, useMemo } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { 
-  Search, ShoppingCart, Heart, Star, Filter, X, Plus, Minus, Eye, 
+  Search, ShoppingCart, Heart, Star, Filter, X, Eye, 
   Truck, Shield, Clock, Zap, TrendingUp, Crown, Sparkles, ArrowRight,
-  CheckCircle, Volume2, Share2, RotateCcw, Award, Menu
+  CheckCircle, RotateCcw, Award, Menu
 } from "lucide-react";
+import Image from "next/image";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -38,7 +39,8 @@ interface CartItem extends Product {
   quantity: number;
 }
 
-interface WishlistItem extends Product {}
+type WishlistItem = Product; // cleaner, no empty interface
+
 
 // Categories list
 const categories = [
@@ -193,7 +195,7 @@ const Products: React.FC = () => {
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
-    let filtered = products.filter(product => {
+    const filtered = products.filter(product => {
       const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
       const matchesSearch = searchTerm === "" || 
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -695,9 +697,11 @@ const Products: React.FC = () => {
                   className="relative h-40 lg:h-48 overflow-hidden cursor-pointer"
                   onClick={() => setQuickViewProduct(product)}
                 >
-                  <img
+                  <Image
                     src={product.image || "/api/placeholder/300/200"}
                     alt={product.name}
+                    width={300}
+                    height={200}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-300" />
@@ -757,19 +761,17 @@ const Products: React.FC = () => {
                     </div>
                   </div>
 
-
-                    <button
-                      onClick={() => addToCart(product)}
-                      disabled={product.stock === 0}
-                      className={`flex items-center gap-2 p-3 mt-3 rounded-xl transition-all duration-300 transform hover:scale-110 disabled:transform-none disabled:hover:scale-100 ${
-                        product.stock === 0
-                          ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                          : "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg hover:shadow-xl"
-                      }`}
-                    >
-                      {/* <Plus size={18} /> */}
-                      <span>Add to Cart</span>
-                    </button>
+                  <button
+                    onClick={() => addToCart(product)}
+                    disabled={product.stock === 0}
+                    className={`flex items-center gap-2 p-3 mt-3 rounded-xl transition-all duration-300 transform hover:scale-110 disabled:transform-none disabled:hover:scale-100 ${
+                      product.stock === 0
+                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg hover:shadow-xl"
+                    }`}
+                  >
+                    <span>Add to Cart</span>
+                  </button>
                     
                   {/* View Details */}
                   <button
@@ -829,14 +831,23 @@ const Products: React.FC = () => {
               
               <div className="grid md:grid-cols-2 gap-4 lg:gap-8">
                 <div className="space-y-3 lg:space-y-4">
-                  <img 
+                  <Image 
                     src={quickViewProduct.image} 
-                    alt={quickViewProduct.name} 
+                    alt={quickViewProduct.name}
+                    width={400}
+                    height={400}
                     className="w-full h-48 lg:h-80 object-cover rounded-xl lg:rounded-2xl shadow-lg" 
                   />
                   <div className="grid grid-cols-4 gap-2 lg:gap-3">
                     {[1, 2, 3, 4].map((img) => (
-                      <img key={img} src={quickViewProduct.image} className="h-16 lg:h-20 object-cover rounded-lg lg:rounded-xl cursor-pointer hover:opacity-80 transition-opacity" />
+                      <Image 
+                        key={img} 
+                        src={quickViewProduct.image} 
+                        alt={`${quickViewProduct.name} view ${img}`}
+                        width={100}
+                        height={100}
+                        className="h-16 lg:h-20 object-cover rounded-lg lg:rounded-xl cursor-pointer hover:opacity-80 transition-opacity" 
+                      />
                     ))}
                   </div>
                 </div>

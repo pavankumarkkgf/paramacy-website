@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { createClient } from "@supabase/supabase-js";
 import { useParams, useRouter } from "next/navigation";
 
@@ -37,15 +38,13 @@ const ProductDetailsPage: React.FC = () => {
   const [imageLoading, setImageLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
 
-  // Mock multiple images for demonstration
   const productImages = [
     product?.image || "/api/placeholder/600/600",
     "/api/placeholder/600/600",
     "/api/placeholder/600/600",
-    "/api/placeholder/600/600"
+    "/api/placeholder/600/600",
   ];
 
-  // Fetch single product
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -64,64 +63,65 @@ const ProductDetailsPage: React.FC = () => {
         setLoading(false);
       }
     };
-    
+
     if (productId) fetchProduct();
   }, [productId]);
 
-  // Load cart from localStorage
   useEffect(() => {
     const savedCart = localStorage.getItem("pharmacy-cart");
     if (savedCart) setCart(JSON.parse(savedCart));
   }, []);
 
-  // Save cart whenever it changes
   useEffect(() => {
     localStorage.setItem("pharmacy-cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Add product to cart (preserving your logic)
   const addToCart = (product: Product) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.id === product.id);
-      
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === product.id);
+
       if (existing) {
         if (existing.quantity + quantity > product.stock) {
           alert(`Only ${product.stock} items available in stock`);
           return prev;
         }
-        return prev.map(item =>
-          item.id === product.id 
-            ? { ...item, quantity: item.quantity + quantity } 
+        return prev.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      
+
       if (quantity > product.stock) {
         alert(`Only ${product.stock} items available in stock`);
         return prev;
       }
-      
-      return [...prev, { ...product, quantity: quantity }];
+
+      return [...prev, { ...product, quantity }];
     });
-    
-    // Show success feedback
-    const event = new CustomEvent('cartUpdated', { detail: { action: 'add', product: product.name } });
+
+    const event = new CustomEvent("cartUpdated", {
+      detail: { action: "add", product: product.name },
+    });
     window.dispatchEvent(event);
   };
 
-  const calculateDiscountedPrice = (price: number, discount: number) => {
-    return discount > 0 ? (price - price * (discount / 100)).toFixed(2) : price.toFixed(2);
-  };
+  const calculateDiscountedPrice = (price: number, discount: number) =>
+    discount > 0
+      ? (price - price * (discount / 100)).toFixed(2)
+      : price.toFixed(2);
 
   const calculateSavings = () => {
     if (!product || product.discount === 0) return 0;
-    return (product.price * product.discount / 100).toFixed(2);
+    return (product.price * product.discount) / 100;
   };
 
   const getStockStatus = () => {
     if (!product) return { text: "", class: "" };
-    if (product.stock > 20) return { text: "In Stock", class: "text-green-600 bg-green-100" };
-    if (product.stock > 0) return { text: "Low Stock", class: "text-yellow-600 bg-yellow-100" };
+    if (product.stock > 20)
+      return { text: "In Stock", class: "text-green-600 bg-green-100" };
+    if (product.stock > 0)
+      return { text: "Low Stock", class: "text-yellow-600 bg-yellow-100" };
     return { text: "Out of Stock", class: "text-red-600 bg-red-100" };
   };
 
@@ -141,8 +141,13 @@ const ProductDetailsPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center bg-white rounded-2xl shadow-lg p-8 max-w-md">
           <div className="text-6xl mb-4">😞</div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Product Not Found</h1>
-          <p className="text-gray-600 mb-6">The product you're looking for doesn't exist or has been removed.</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Product Not Found
+          </h1>
+          <p className="text-gray-600 mb-6">
+            The product you&apos;re looking for doesn&apos;t exist or has been
+            removed.
+          </p>
           <button
             onClick={() => router.push("/products")}
             className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold"
@@ -154,36 +159,97 @@ const ProductDetailsPage: React.FC = () => {
     );
   }
 
-  const discountedPrice = calculateDiscountedPrice(product.price, product.discount);
+  const discountedPrice = calculateDiscountedPrice(
+    product.price,
+    product.discount
+  );
   const savings = calculateSavings();
   const stockStatus = getStockStatus();
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Breadcrumb */}
       <nav className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center space-x-2 text-sm text-gray-600">
-            <button 
+            <button
               onClick={() => router.push("/products")}
               className="hover:text-blue-600 transition"
             >
               Products
             </button>
             <span>›</span>
-            <button 
-              onClick={() => router.push(`/products?category=${product.category}`)}
+            <button
+              onClick={() =>
+                router.push(`/products?category=${product.category}`)
+              }
               className="hover:text-blue-600 transition"
             >
               {product.category}
             </button>
             <span>›</span>
-            <span className="text-gray-900 font-medium truncate">{product.name}</span>
+            <span className="text-gray-900 font-medium truncate">
+              {product.name}
+            </span>
           </div>
         </div>
       </nav>
 
-      {/* Product Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div className="space-y-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+              <div className="relative aspect-square overflow-hidden rounded-lg">
+                {imageLoading && (
+                  <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
+                    <div className="text-gray-400">Loading image...</div>
+                  </div>
+                )}
+                <Image
+                  src={productImages[activeImage]}
+                  alt={product.name}
+                  fill
+                  className={`object-cover transition-opacity duration-300 ${
+                    imageLoading ? "opacity-0" : "opacity-100"
+                  }`}
+                  onLoad={() => setImageLoading(false)}
+                />
+                {product.discount > 0 && (
+                  <span className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+                    -{product.discount}% OFF
+                  </span>
+                )}
+                <span
+                  className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-medium ${stockStatus.class}`}
+                >
+                  {stockStatus.text}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-3">
+              {productImages.map((image, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveImage(index)}
+                  className={`bg-white rounded-lg border-2 overflow-hidden transition-all duration-200 ${
+                    activeImage === index
+                      ? "border-blue-500 shadow-md"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                >
+                  <Image
+                    src={image}
+                    alt={`${product.name} view ${index + 1}`}
+                    width={150}
+                    height={150}
+                    className="object-cover h-20 w-full"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+         {/* Product Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Image Gallery */}
@@ -196,14 +262,15 @@ const ProductDetailsPage: React.FC = () => {
                     <div className="text-gray-400">Loading image...</div>
                   </div>
                 )}
-                <img
-                  src={productImages[activeImage]}
-                  alt={product.name}
-                  className={`w-full h-full object-cover transition-opacity duration-300 ${
-                    imageLoading ? 'opacity-0' : 'opacity-100'
-                  }`}
-                  onLoad={() => setImageLoading(false)}
-                />
+                <Image
+    src={productImages[activeImage]}
+    alt={product.name}
+    fill
+    className={`object-cover transition-opacity duration-300 ${
+      imageLoading ? "opacity-0" : "opacity-100"
+    }`}
+    onLoadingComplete={() => setImageLoading(false)}
+  />
                 
                 {/* Discount Badge */}
                 {product.discount > 0 && (
@@ -231,11 +298,12 @@ const ProductDetailsPage: React.FC = () => {
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <img
-                    src={image}
-                    alt={`${product.name} view ${index + 1}`}
-                    className="w-full h-20 object-cover"
-                  />
+                  <Image
+    src={image}
+    alt={`${product.name} view ${index + 1}`}
+    fill
+    className="object-cover"
+  />
                 </button>
               ))}
             </div>
@@ -392,6 +460,8 @@ const ProductDetailsPage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </div>
         </div>
       </div>
     </div>

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MapPin, Send, Clock, MessageSquare, CheckCircle, AlertCircle } from "lucide-react";
@@ -77,7 +76,7 @@ const ContactForm: React.FC = () => {
                 Get in Touch
               </h1>
               <p className="text-lg text-gray-600 max-w-md">
-                Have questions about our services? We're here to help. Reach out
+                Have questions about our services? We`&apos;`re here to help. Reach out
                 to us and our team will respond promptly.
               </p>
             </div>
@@ -183,7 +182,7 @@ const ContactForm: React.FC = () => {
               </h3>
             </div>
             <p className="text-gray-500 mb-8">
-              Fill out the form below and we'll get back to you soon
+              Fill out the form below and we`&apos;`ll get back to you soon
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6" id="contact-form">

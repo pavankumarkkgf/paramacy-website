@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Share2, Bookmark, Clock, Calendar, User, Eye, MessageCircle, ArrowRight, Star, Shield, CheckCircle } from "lucide-react";
+import { Heart, Share2, Bookmark, Clock, Calendar,  Eye, MessageCircle, ArrowRight, Star, Shield, CheckCircle } from "lucide-react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 

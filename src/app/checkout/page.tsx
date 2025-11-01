@@ -3,7 +3,20 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { ShoppingCart, X, Plus, Minus, Truck, Shield, CreditCard, MapPin, Phone, Mail, User } from "lucide-react";
+import Image from "next/image";
+import {
+  ShoppingCart,
+  X,
+  Plus,
+  Minus,
+  Truck,
+  Shield,
+  CreditCard,
+  MapPin,
+  Phone,
+  Mail,
+  User,
+} from "lucide-react";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -43,10 +56,11 @@ const CheckoutPage: React.FC = () => {
     city: "",
     state: "",
     pincode: "",
-    landmark: ""
+    landmark: "",
   });
-  const [activeStep, setActiveStep] = useState<"shipping" | "payment" | "confirmation">("shipping");
-  const [paymentMethod, setPaymentMethod] = useState<"card" | "upi" | "cod">("cod");
+  const [activeStep, setActiveStep] = useState<
+    "shipping" | "payment" | "confirmation"
+  >("shipping");
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
@@ -74,27 +88,36 @@ const CheckoutPage: React.FC = () => {
 
   const updateQuantity = (id: number, newQuantity: number) => {
     if (newQuantity < 1) return;
-    const updatedCart = cart.map(item => item.id === id ? { ...item, quantity: newQuantity } : item);
+    const updatedCart = cart.map((item) =>
+      item.id === id ? { ...item, quantity: newQuantity } : item
+    );
     setCart(updatedCart);
     localStorage.setItem("pharmacy-cart", JSON.stringify(updatedCart));
   };
 
   const removeItem = (id: number) => {
-    const updatedCart = cart.filter(item => item.id !== id);
+    const updatedCart = cart.filter((item) => item.id !== id);
     setCart(updatedCart);
     localStorage.setItem("pharmacy-cart", JSON.stringify(updatedCart));
   };
 
-  const handleInputChange = (field: keyof ShippingInfo, value: string) => {
-    setShippingInfo(prev => ({ ...prev, [field]: value }));
+  const handleInputChange = (
+    field: keyof ShippingInfo,
+    value: string
+  ): void => {
+    setShippingInfo((prev) => ({ ...prev, [field]: value }));
   };
 
-  const validateShippingInfo = () => {
+  const validateShippingInfo = (): string | null => {
     const { name, email, phone, address, city, state, pincode } = shippingInfo;
-    if (!name || !email || !phone || !address || !city || !state || !pincode) return "Please fill in all required fields";
-    if (!/^\d{10}$/.test(phone)) return "Please enter a valid 10-digit phone number";
-    if (!/^\d{6}$/.test(pincode)) return "Please enter a valid 6-digit pincode";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Please enter a valid email address";
+    if (!name || !email || !phone || !address || !city || !state || !pincode)
+      return "Please fill in all required fields";
+    if (!/^\d{10}$/.test(phone))
+      return "Please enter a valid 10-digit phone number";
+    if (!/^\d{6}$/.test(pincode))
+      return "Please enter a valid 6-digit pincode";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return "Please enter a valid email address";
     return null;
   };
 
@@ -108,33 +131,34 @@ const CheckoutPage: React.FC = () => {
     setActiveStep("payment");
   };
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = async (): Promise<void> => {
     setIsProcessing(true);
 
     try {
-      // 1️⃣ Insert order into "orders"
       const { data: orderData, error: orderError } = await supabase
         .from("orders")
-        .insert([{
-          user_name: shippingInfo.name,
-          user_email: shippingInfo.email,
-          user_phone: shippingInfo.phone,
-          user_address: `${shippingInfo.address}, ${shippingInfo.city}, ${shippingInfo.state}, ${shippingInfo.pincode}`,
-          subtotal: cartSubtotal,
-          discount_amount: 0,
-          tax_amount: taxAmount,
-          shipping_charge: shippingFee,
-          total_amount: cartTotal
-        }])
+        .insert([
+          {
+            user_name: shippingInfo.name,
+            user_email: shippingInfo.email,
+            user_phone: shippingInfo.phone,
+            user_address: `${shippingInfo.address}, ${shippingInfo.city}, ${shippingInfo.state}, ${shippingInfo.pincode}`,
+            subtotal: cartSubtotal,
+            discount_amount: 0,
+            tax_amount: taxAmount,
+            shipping_charge: shippingFee,
+            total_amount: cartTotal,
+          },
+        ])
         .select("id")
         .single();
 
-      if (orderError || !orderData) throw orderError || new Error("Failed to create order");
+      if (orderError || !orderData)
+        throw orderError || new Error("Failed to create order");
 
       setOrderId(orderData.id);
 
-      // 2️⃣ Insert items into "order_items"
-      const itemsToInsert = cart.map(item => ({
+      const itemsToInsert = cart.map((item) => ({
         order_id: orderData.id,
         product_id: item.id,
         product_name: item.name,
@@ -142,35 +166,40 @@ const CheckoutPage: React.FC = () => {
         product_category: item.category,
         price: item.price,
         quantity: item.quantity,
-        total_price: item.price * item.quantity
+        total_price: item.price * item.quantity,
       }));
 
-      const { error: itemsError } = await supabase.from("order_items").insert(itemsToInsert);
+      const { error: itemsError } = await supabase
+        .from("order_items")
+        .insert(itemsToInsert);
       if (itemsError) throw itemsError;
 
-      // 3️⃣ Update stock in products table
-      for (let item of cart) {
+      for (const item of cart) {
         await supabase
           .from("products")
           .update({ stock: Math.max(0, item.stock - item.quantity) })
           .eq("id", item.id);
       }
 
-      // 4️⃣ Clear cart and show confirmation
       setIsProcessing(false);
       setOrderPlaced(true);
       setActiveStep("confirmation");
       setCart([]);
       localStorage.removeItem("pharmacy-cart");
-
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Order failed:", err);
-      alert(`Failed to place order. ${err.message || JSON.stringify(err)}`);
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object"
+          ? JSON.stringify(err)
+          : String(err);
+      alert(`Failed to place order. ${message}`);
       setIsProcessing(false);
     }
   };
 
-  // ------------------- RENDERING PART -------------------
+  // ------------------- RENDER -------------------
   if (cart.length === 0 && !orderPlaced) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -178,10 +207,14 @@ const CheckoutPage: React.FC = () => {
           <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <ShoppingCart className="w-10 h-10 text-blue-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
-          <p className="text-gray-600 mb-6">Looks like you haven't added any items to your cart yet.</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Your cart is empty
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Looks like you haven&apos;t added any items to your cart yet.
+          </p>
           <button
-            onClick={() => router.push("/products")}
+            onClick={() => router.push("/shop")}
             className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium"
           >
             Browse Products
@@ -196,15 +229,34 @@ const CheckoutPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <div className="max-w-md w-full text-center bg-white rounded-2xl shadow-lg p-8">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <svg
+              className="w-10 h-10 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Order Confirmed!</h2>
-          <p className="text-gray-600 mb-4">Thank you for your purchase. Your order has been placed successfully.</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Order Confirmed!
+          </h2>
+          <p className="text-gray-600 mb-4">
+            Thank you for your purchase. Your order has been placed
+            successfully.
+          </p>
           <div className="bg-gray-50 rounded-lg p-4 mb-6">
-            <p className="text-sm text-gray-600">Order ID: <span className="font-mono">#{orderId}</span></p>
-            <p className="text-sm text-gray-600">Estimated Delivery: 2-3 business days</p>
+            <p className="text-sm text-gray-600">
+              Order ID: <span className="font-mono">#{orderId}</span>
+            </p>
+            <p className="text-sm text-gray-600">
+              Estimated Delivery: 2-3 business days
+            </p>
           </div>
           <div className="flex space-x-3">
             <button
@@ -225,9 +277,9 @@ const CheckoutPage: React.FC = () => {
     );
   }
 
-  // The rest of the page (shipping/payment/order summary) remains mostly the same, only discount removed
+  // Shipping + Payment + Summary stay unchanged except fixes
   return (
-    <div className="min-h-screen bg-gray-50">
+ <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -464,8 +516,13 @@ const CheckoutPage: React.FC = () => {
               <div className="space-y-4 max-h-96 overflow-y-auto">
                 {cart.map(item => (
                   <div key={item.id} className="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
-                    <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
-                    
+<Image
+  src={item.image}
+  alt={item.name}
+  width={64}       // match your w-16
+  height={64}      // match your h-16
+  className="object-cover rounded"
+/>                    
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-sm truncate">{item.name}</h3>
                       <p className="text-gray-500 text-xs">{item.brand}</p>

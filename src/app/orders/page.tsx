@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 interface CartItem {
@@ -28,12 +27,7 @@ interface CheckoutData {
 }
 
 const OrderPage: React.FC = () => {
-  const router = useRouter();
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,16 +43,6 @@ const OrderPage: React.FC = () => {
     }
   }, []);
 
-  const handlePlaceOrder = () => {
-    if (!name || !email || !address || !phone) {
-      alert("Please fill all details");
-      return;
-    }
-    // Here you can call your API to save order
-    alert("Order placed successfully!");
-    localStorage.removeItem("checkout-data");
-    router.push("/"); // Redirect to home or order confirmation page
-  };
 
   if (loading)
     return (
